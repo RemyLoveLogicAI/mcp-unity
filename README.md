@@ -141,6 +141,9 @@ The following tools are available for manipulating and querying Unity scenes and
 - `find_missing_references`: Scans all loaded scenes, including inactive objects, for GameObjects with missing (deleted/renamed) script components. Does not check null serialized object-reference fields (e.g. an empty Material slot), and does not include Unity's special DontDestroyOnLoad scene
   > **Example prompt:** "Check if anything in the scene is broken after that script rename"
 
+- `get_xr_state`: Reads live XR headset and controller pose/input (position, rotation, buttons, triggers, thumbstick) via Unity's built-in XR input API, plus hand-tracking joint poses when the `com.unity.xr.hands` package is installed and hands are actively tracked. Requires the headset to actually be tracking - e.g. a Meta Quest connected via Link/Air Link while the Editor is in Play Mode, or Unity's XR Device Simulator. Poses are relative to the XR tracking origin, not Unity world space (transform by the scene's XR Origin for world positions)
+  > **Example prompt:** "Is my right controller tracked, and where's my head right now?"
+
 - `delete_gameobject`: Deletes a GameObject (and its children) from the scene by path or instance ID
   > **Example prompt:** "Delete the OldEnemy GameObject from the scene"
 
