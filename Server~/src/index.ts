@@ -34,6 +34,7 @@ import { registerSetGameObjectParentTool } from './tools/setGameObjectParentTool
 import { registerCaptureScreenshotTool } from './tools/captureScreenshotTool.js';
 import { registerGetPerformanceStatsTool } from './tools/getPerformanceStatsTool.js';
 import { registerFindMissingReferencesTool } from './tools/findMissingReferencesTool.js';
+import { registerGetXrStateTool } from './tools/getXrStateTool.js';
 import { registerGetMenuItemsResource } from './resources/getMenuItemResource.js';
 import { registerGetConsoleLogsResource } from './resources/getConsoleLogsResource.js';
 import { registerGetHierarchyResource } from './resources/getScenesHierarchyResource.js';
@@ -102,6 +103,7 @@ registerSetGameObjectParentTool(server, mcpUnity, toolLogger);
 registerCaptureScreenshotTool(server, mcpUnity, toolLogger);
 registerGetPerformanceStatsTool(server, mcpUnity, toolLogger);
 registerFindMissingReferencesTool(server, mcpUnity, toolLogger);
+registerGetXrStateTool(server, mcpUnity, toolLogger);
 
 // Register all resources into the MCP server
 registerGetTestsResource(server, mcpUnity, resourceLogger);

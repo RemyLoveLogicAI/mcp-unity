@@ -353,6 +353,10 @@ namespace McpUnity.Unity
             // Register FindMissingReferencesTool
             FindMissingReferencesTool findMissingReferencesTool = new FindMissingReferencesTool();
             _tools.Add(findMissingReferencesTool.Name, findMissingReferencesTool);
+
+            // Register GetXrStateTool
+            GetXrStateTool getXrStateTool = new GetXrStateTool();
+            _tools.Add(getXrStateTool.Name, getXrStateTool);
         }
         
         /// <summary>
