@@ -33,15 +33,35 @@ namespace McpUnity.Tools
     }
 
     /// <summary>
-    /// Hook for hand-tracking joint data. Stays null unless the optional McpUnity.Editor.XRHands
-    /// assembly is compiled, which only happens when com.unity.xr.hands is installed - keeping
-    /// every reference to that package out of this assembly, so it compiles without it.
+    /// Hook for hand-tracking joint data. Nothing is registered unless the optional
+    /// McpUnity.Editor.XRHands assembly is compiled, which only happens when com.unity.xr.hands is
+    /// installed - keeping every reference to that package out of this assembly, so it compiles
+    /// without it.
     /// </summary>
     public static class XrHandTrackingProvider
     {
+        private static Func<XrHandsSnapshot> _reader;
+
         /// <summary>
-        /// Returns the current hand snapshot, or null if no hand-tracking subsystem is running.
+        /// True once a hand-tracking reader has registered itself, i.e. the hands package is installed.
         /// </summary>
-        public static Func<XrHandsSnapshot> Read;
+        public static bool IsRegistered => _reader != null;
+
+        /// <summary>
+        /// Registers the function that reads the current hand snapshot.
+        /// </summary>
+        public static void Register(Func<XrHandsSnapshot> reader)
+        {
+            _reader = reader;
+        }
+
+        /// <summary>
+        /// Returns the current hand snapshot, or null if nothing is registered or no hand-tracking
+        /// subsystem is running.
+        /// </summary>
+        public static XrHandsSnapshot Read()
+        {
+            return _reader?.Invoke();
+        }
     }
 }

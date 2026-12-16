@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.XR;
 using Newtonsoft.Json.Linq;
@@ -129,8 +128,7 @@ namespace McpUnity.Tools
 
         private static JObject ReadHandTracking()
         {
-            Func<XrHandsSnapshot> reader = XrHandTrackingProvider.Read;
-            if (reader == null)
+            if (!XrHandTrackingProvider.IsRegistered)
             {
                 return new JObject
                 {
@@ -139,7 +137,7 @@ namespace McpUnity.Tools
                 };
             }
 
-            XrHandsSnapshot snapshot = reader();
+            XrHandsSnapshot snapshot = XrHandTrackingProvider.Read();
             if (snapshot == null)
             {
                 return new JObject

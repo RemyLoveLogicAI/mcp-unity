@@ -16,7 +16,7 @@ namespace McpUnity.Tools
         [InitializeOnLoadMethod]
         private static void Register()
         {
-            XrHandTrackingProvider.Read = Read;
+            XrHandTrackingProvider.Register(Read);
         }
 
         private static XrHandsSnapshot Read()
