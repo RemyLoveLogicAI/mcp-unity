@@ -1,10 +1,7 @@
+using System;
 using UnityEngine;
 using UnityEngine.XR;
 using Newtonsoft.Json.Linq;
-#if MCPUNITY_XR_HANDS
-using System.Collections.Generic;
-using UnityEngine.XR.Hands;
-#endif
 
 namespace McpUnity.Tools
 {
@@ -14,6 +11,8 @@ namespace McpUnity.Tools
     /// Uses Unity's built-in UnityEngine.XR InputDevices API, so it needs no package to report
     /// head/controller data - it works with any active OpenXR/Oculus runtime (e.g. a Meta Quest
     /// connected via Link/Air Link while the Editor is in Play Mode, or the XR Device Simulator).
+    /// Hand joints arrive through XrHandTrackingProvider, filled in by the optional
+    /// McpUnity.Editor.XRHands assembly, so this class never references the hands package.
     /// </summary>
     public class GetXrStateTool : McpToolBase
     {
@@ -26,7 +25,9 @@ namespace McpUnity.Tools
                 "hands are actively tracked. Requires the headset to actually be tracking - e.g. a " +
                 "Meta Quest connected via Link/Air Link while the Editor is in Play Mode, or " +
                 "Unity's XR Device Simulator. Reports isTracked/available as false rather than " +
-                "fabricating data when nothing is tracking";
+                "fabricating data when nothing is tracking. All poses are relative to the XR " +
+                "tracking origin, not Unity world space - transform them by the scene's XR Origin " +
+                "to get world positions";
         }
 
         public override JObject Execute(JObject parameters)
@@ -128,70 +129,57 @@ namespace McpUnity.Tools
 
         private static JObject ReadHandTracking()
         {
-#if MCPUNITY_XR_HANDS
-            List<XRHandSubsystem> subsystems = new List<XRHandSubsystem>();
-            SubsystemManager.GetSubsystems(subsystems);
-            XRHandSubsystem handSubsystem = subsystems.Count > 0 ? subsystems[0] : null;
-
-            if (handSubsystem == null)
+            Func<XrHandsSnapshot> reader = XrHandTrackingProvider.Read;
+            if (reader == null)
             {
-                return new JObject { ["available"] = false };
+                return new JObject
+                {
+                    ["available"] = false,
+                    ["note"] = "The com.unity.xr.hands package isn't installed - install it to get hand-tracking joint data"
+                };
+            }
+
+            XrHandsSnapshot snapshot = reader();
+            if (snapshot == null)
+            {
+                return new JObject
+                {
+                    ["available"] = false,
+                    ["note"] = "com.unity.xr.hands is installed but no hand-tracking subsystem is running - " +
+                        "hand tracking needs an active OpenXR session with the hand-tracking feature enabled"
+                };
             }
 
             return new JObject
             {
                 ["available"] = true,
-                ["left"] = ReadHand(handSubsystem.leftHand),
-                ["right"] = ReadHand(handSubsystem.rightHand)
+                ["left"] = HandToJObject(snapshot.Left),
+                ["right"] = HandToJObject(snapshot.Right)
             };
-#else
-            return new JObject
-            {
-                ["available"] = false,
-                ["note"] = "The com.unity.xr.hands package isn't installed - install it to get hand-tracking joint data"
-            };
-#endif
         }
 
-#if MCPUNITY_XR_HANDS
-        private static JObject ReadHand(XRHand hand)
+        private static JObject HandToJObject(XrHandData hand)
         {
-            if (!hand.isTracked)
+            JObject result = new JObject { ["isTracked"] = hand.IsTracked };
+            if (!hand.IsTracked)
             {
-                return new JObject { ["isTracked"] = false };
+                return result;
             }
 
             JArray joints = new JArray();
-            foreach (XRHandJointID jointId in System.Enum.GetValues(typeof(XRHandJointID)))
+            foreach (XrHandJointData joint in hand.Joints)
             {
-                if (jointId == XRHandJointID.Invalid
-                    || jointId == XRHandJointID.BeginMarker
-                    || jointId == XRHandJointID.EndMarker)
-                {
-                    continue;
-                }
-
-                XRHandJoint joint = hand.GetJoint(jointId);
-                if (!joint.TryGetPose(out Pose pose))
-                {
-                    continue;
-                }
-
                 joints.Add(new JObject
                 {
-                    ["id"] = jointId.ToString(),
-                    ["position"] = Vector3ToJObject(pose.position),
-                    ["rotation"] = QuaternionToJObject(pose.rotation)
+                    ["id"] = joint.Id,
+                    ["position"] = Vector3ToJObject(joint.Position),
+                    ["rotation"] = QuaternionToJObject(joint.Rotation)
                 });
             }
 
-            return new JObject
-            {
-                ["isTracked"] = true,
-                ["joints"] = joints
-            };
+            result["joints"] = joints;
+            return result;
         }
-#endif
 
         private static JObject Vector3ToJObject(Vector3 vector)
         {

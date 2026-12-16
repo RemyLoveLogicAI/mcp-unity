@@ -11,7 +11,8 @@ const toolDescription = "Reads live XR headset and controller pose/input (positi
   'com.unity.xr.hands package is installed and hands are actively tracked. Requires the headset to ' +
   'actually be tracking - e.g. a Meta Quest connected via Link/Air Link while the Editor is in Play ' +
   "Mode, or Unity's XR Device Simulator. Reports isTracked/available as false rather than " +
-  'fabricating data when nothing is tracking';
+  'fabricating data when nothing is tracking. All poses are relative to the XR tracking origin, ' +
+  "not Unity world space - transform them by the scene's XR Origin to get world positions";
 const paramsSchema = z.object({});
 
 /**

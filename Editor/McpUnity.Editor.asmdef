@@ -13,12 +13,6 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [
-        {
-            "name": "com.unity.xr.hands",
-            "expression": "",
-            "define": "MCPUNITY_XR_HANDS"
-        }
-    ],
+    "versionDefines": [],
     "noEngineReferences": false
 }
